@@ -1,0 +1,9 @@
+[package]
+name = "reprise-net-util"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bincode = { version = "2", features = ["derive"] }
+tokio = { version = "1", features = ["rt", "net", "time", "io-util"] }
+thiserror = "1"
