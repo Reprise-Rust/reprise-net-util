@@ -261,6 +261,7 @@ impl From<WriteError> for ChannelError {
 pub struct TcpChannel<P: TcpChannelMessages> {
     stream: TcpFramingWrapper,
     buf: Vec<u8>,
+    max_buf_size: usize,
     _p: PhantomData<P>,
 }
 
@@ -269,6 +270,7 @@ impl<P: TcpChannelMessages> TcpChannel<P> {
         TcpChannel {
             stream: TcpFramingWrapper::new(stream, write_tm, read_tm),
             buf: vec![0u8; buf_size],
+            max_buf_size: buf_size,
             _p: PhantomData,
         }
     }
@@ -288,8 +290,7 @@ impl<P: TcpChannelMessages> TcpChannel<P> {
                     return Ok(Some(msg));
                 }
                 Ok(None) => return Ok(None),
-                // Framing state is preserved on MessageTooLong — grow and retry immediately.
-                Err(ReadError::MessageTooLong { message_len, .. }) => {
+                Err(ReadError::MessageTooLong { message_len, .. }) if self.stream.is_reading_active() && message_len as usize <= self.max_buf_size => {
                     self.buf.resize(message_len as usize, 0);
                 }
                 Err(e) => return Err(e.into()),
