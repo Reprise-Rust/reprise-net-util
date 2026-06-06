@@ -120,6 +120,9 @@ impl TcpFramingWrapper {
         loop {
             if let Some(len) = self.read_length {
                 let at = self.bytes_read;
+                if buf.len() < len as usize {
+                    return Err(ReadError::MessageTooLong { buffer_len: buf.len(), message_len: len });
+                }
                 if self.read_exact(&mut buf[at .. len as usize], deadline).await?.is_none() {
                     return Ok(None);
                 }
