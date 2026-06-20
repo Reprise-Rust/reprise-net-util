@@ -238,6 +238,21 @@ pub enum ChannelError {
     ConnectionClosed,
 }
 
+impl ChannelError {
+    pub fn is_critical(&self) -> bool {
+        match self {
+            ChannelError::DecodeError(_) => true,
+            ChannelError::EncodeError(_) => true,
+            ChannelError::IncompleteRead => false,
+            ChannelError::MessageTooLong { .. } => true,
+            ChannelError::InvalidFrameType => true,
+            ChannelError::WriteTimeout => false,
+            ChannelError::IoError(_) => true,
+            ChannelError::ConnectionClosed => true,
+        }
+    }
+}
+
 impl From<ReadError> for ChannelError {
     fn from(e: ReadError) -> Self {
         match e {
